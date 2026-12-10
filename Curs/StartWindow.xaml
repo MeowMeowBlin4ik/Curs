@@ -1,0 +1,98 @@
+﻿<Window x:Class="Curs.StartWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Гостиница «Уют»"
+        Height="620"
+        Width="1000"
+        MinHeight="540"
+        MinWidth="800"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource BackgroundBrush}">
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="0.9*"/>
+            <ColumnDefinition Width="1.1*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Левая панель -->
+        <Border Grid.Column="0"
+                Background="{StaticResource NavyBrush}">
+
+            <Grid Margin="52">
+                <StackPanel VerticalAlignment="Center">
+
+                    <TextBlock Text="ГОСТИНИЦА"
+                               Foreground="#AFC8E8"
+                               FontSize="14"
+                               FontWeight="SemiBold"/>
+
+                    <TextBlock Text="«Уют»"
+                               Foreground="White"
+                               FontSize="48"
+                               FontWeight="Bold"
+                               Margin="0,10,0,14"/>
+
+                    <TextBlock Text="Комфортное проживание&#10;и удобное бронирование"
+                               Foreground="#D7E5F5"
+                               FontSize="19"
+                               LineHeight="29"/>
+
+                    <Border Height="3"
+                            Width="62"
+                            Background="#347FE8"
+                            HorizontalAlignment="Left"
+                            Margin="0,30,0,0"/>
+
+                </StackPanel>
+
+                <TextBlock Text="Система управления гостиницей"
+                           Foreground="#AFC8E8"
+                           FontSize="12"
+                           VerticalAlignment="Bottom"/>
+            </Grid>
+        </Border>
+
+        <!-- Правая панель -->
+        <Grid Grid.Column="1" Margin="58,48">
+
+            <StackPanel VerticalAlignment="Center">
+
+                <TextBlock Text="Добро пожаловать!"
+                           Foreground="#183153"
+                           FontSize="30"
+                           FontWeight="Bold"/>
+
+                <TextBlock Text="Выберите способ продолжения"
+                           Foreground="#718096"
+                           FontSize="15"
+                           Margin="0,9,0,34"/>
+
+                <Button Content="Вход"
+                        Style="{StaticResource PrimaryButton}"
+                        Height="52"
+                        Margin="0,0,0,14"
+                        Click="Login_Click"/>
+
+                <Button Content="Регистрация"
+                        Style="{StaticResource SecondaryButton}"
+                        Height="52"
+                        Margin="0,0,0,14"
+                        Click="Register_Click"/>
+
+                <Button Content="Войти как гость"
+                        Style="{StaticResource SecondaryButton}"
+                        Height="52"
+                        Click="Guest_Click"/>
+
+                <TextBlock Text="Вход доступен сотрудникам и гостям. Регистрация и гостевой режим предназначены для посетителей."
+                           Foreground="#8492A6"
+                           FontSize="12"
+                           TextWrapping="Wrap"
+                           Margin="0,28,0,0"
+                           LineHeight="18"/>
+
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Window>

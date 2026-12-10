@@ -1,0 +1,86 @@
+﻿<Window x:Class="Curs.LoginWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Вход — Гостиница «Уют»"
+        Height="560"
+        Width="900"
+        MinHeight="500"
+        MinWidth="760"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource BackgroundBrush}">
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="0.8*"/>
+            <ColumnDefinition Width="1.2*"/>
+        </Grid.ColumnDefinitions>
+
+        <Border Grid.Column="0"
+                Background="{StaticResource NavyBrush}">
+
+            <StackPanel VerticalAlignment="Center" Margin="45">
+                <TextBlock Text="«Уют»"
+                           Foreground="White"
+                           FontSize="42"
+                           FontWeight="Bold"/>
+
+                <TextBlock Text="Личный кабинет"
+                           Foreground="#D7E5F5"
+                           FontSize="17"
+                           Margin="0,8,0,0"/>
+            </StackPanel>
+        </Border>
+
+        <Grid Grid.Column="1" Margin="60">
+
+            <StackPanel VerticalAlignment="Center">
+
+                <TextBlock Text="Вход в систему"
+                           FontSize="28"
+                           FontWeight="Bold"
+                           Foreground="#183153"/>
+
+                <TextBlock Text="Для сотрудников и гостей"
+                           FontSize="14"
+                           Foreground="#718096"
+                           Margin="0,8,0,28"/>
+
+                <TextBlock Text="Логин"
+                           Foreground="#34445A"
+                           Margin="0,0,0,7"/>
+
+                <TextBox Text="{Binding Login, UpdateSourceTrigger=PropertyChanged}"
+                         Height="42"
+                         Margin="0,0,0,18"/>
+
+                <TextBlock Text="Пароль"
+                           Foreground="#34445A"
+                           Margin="0,0,0,7"/>
+
+                <PasswordBox x:Name="PasswordInput"
+                             Height="42"
+                             Margin="0,0,0,12"/>
+
+                <TextBlock Text="{Binding ErrorMessage}"
+                           Foreground="#C53030"
+                           FontSize="13"
+                           TextWrapping="Wrap"
+                           Margin="0,0,0,14"/>
+
+                <Button Content="Войти"
+                        Style="{StaticResource PrimaryButton}"
+                        Height="48"
+                        IsDefault="True"
+                        Command="{Binding LoginCommand}"
+                        CommandParameter="{Binding ElementName=PasswordInput}"/>
+                
+                <Button Content="Назад"
+                        Style="{StaticResource SecondaryButton}"
+                        Height="44"
+                        Margin="0,12,0,0"
+                        Click="Back_Click"/>
+
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Window>
