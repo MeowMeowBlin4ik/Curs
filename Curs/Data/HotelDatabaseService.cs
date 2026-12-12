@@ -22,21 +22,22 @@ namespace Curs.Data
         public bool RegisterUser(User user, out string error)
         {
             error = null;
-            if (user == null || string.IsNullOrWhiteSpace(user.Login) || string.IsNullOrWhiteSpace(user.Password))
+
+            if (user == null
+                || string.IsNullOrWhiteSpace(user.Login)
+                || string.IsNullOrEmpty(user.Password)
+                || string.IsNullOrWhiteSpace(user.FullName))
             {
-                error = "Заполните логин и пароль.";
+                error = "Заполните все поля.";
                 return false;
             }
 
-            if (!string.IsNullOrWhiteSpace(user.Phone))
+            if (!TryNormalizePhone(user.Phone, out string phone))
             {
-                if (!TryNormalizePhone(user.Phone, out string normalized))
-                {
-                    error = "Телефон указан неверно.";
-                    return false;
-                }
-                user.Phone = normalized;
+                error = "Введите телефон в формате +7 900 123-45-67.";
+                return false;
             }
+            user.Phone = phone;
 
             using (var db = new HotelDbContext())
             {
@@ -46,8 +47,40 @@ namespace Curs.Data
                     return false;
                 }
 
-                db.Users.Add(user);
-                db.SaveChanges();
+                //телефон должен быть свободен: ни у другого аккаунта, ни у карточки, привязанной к аккаунту
+                var phoneTaken = db.Users.ToList().Any(u => SamePhone(u.Phone, phone))
+                    || db.Guests.Where(g => g.UserId != null).ToList().Any(g => SamePhone(g.Phone, phone));
+                if (phoneTaken)
+                {
+                    error = "Этот номер телефона уже привязан к аккаунту.";
+                    return false;
+                }
+
+                //пользователь и его карточка гостя создаются вместе или не создаются вовсе
+                using (var transaction = db.Database.BeginTransaction())
+                {
+                    db.Users.Add(user);
+                    db.SaveChanges();
+
+                    //карточка с этим телефоном (гостевые брони) привязывается к аккаунту
+                    var card = db.Guests
+                        .Where(g => g.UserId == null)
+                        .ToList()
+                        .FirstOrDefault(g => SamePhone(g.Phone, phone));
+
+                    if (card != null)
+                    {
+                        card.UserId = user.Id;
+                    }
+                    else
+                    {
+                        db.Guests.Add(new Guest { FullName = user.FullName, Phone = phone, UserId = user.Id });
+                    }
+
+                    db.SaveChanges();
+                    transaction.Commit();
+                }
+
                 return true;
             }
         }

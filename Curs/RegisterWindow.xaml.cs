@@ -16,6 +16,19 @@ namespace Curs
             DataContext = _viewModel;
         }
 
+        //PasswordBox не поддерживает Binding, поэтому передаём пароли во ViewModel вручную
+        private void Password_Changed(object sender, RoutedEventArgs e)
+        {
+            if (_viewModel != null)
+                _viewModel.Password = PasswordInput.Password;
+        }
+
+        private void ConfirmPassword_Changed(object sender, RoutedEventArgs e)
+        {
+            if (_viewModel != null)
+                _viewModel.ConfirmPassword = ConfirmPasswordInput.Password;
+        }
+
         private void OnRegistrationSucceeded(User user)
         {
             new GuestWindow(user).Show();

@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Windows.Controls;
 using System.Windows.Input;
 using Curs.Data;
 using Curs.Models;
@@ -11,6 +10,7 @@ namespace Curs.ViewModels
         private readonly HotelDatabaseService _dbService;
         private string _login;
         private string _password;
+        private string _confirmPassword;
         private string _fullName;
         private string _phone;
         private string _errorMessage;
@@ -18,31 +18,37 @@ namespace Curs.ViewModels
         public RegisterViewModel(HotelDatabaseService dbService = null)
         {
             _dbService = dbService ?? new HotelDatabaseService();
-            RegisterCommand = new RelayCommand(ExecuteRegister, CanExecuteRegister);
+            RegisterCommand = new RelayCommand(_ => ExecuteRegister(), _ => CanExecuteRegister());
         }
 
         public string Login
         {
             get => _login;
-            set => SetProperty(ref _login, value);
+            set => Update(ref _login, value);
         }
 
         public string Password
         {
             get => _password;
-            set => SetProperty(ref _password, value);
+            set => Update(ref _password, value);
+        }
+
+        public string ConfirmPassword
+        {
+            get => _confirmPassword;
+            set => Update(ref _confirmPassword, value);
         }
 
         public string FullName
         {
             get => _fullName;
-            set => SetProperty(ref _fullName, value);
+            set => Update(ref _fullName, value);
         }
 
         public string Phone
         {
             get => _phone;
-            set => SetProperty(ref _phone, value);
+            set => Update(ref _phone, value);
         }
 
         public string ErrorMessage
@@ -55,30 +61,53 @@ namespace Curs.ViewModels
 
         public event Action<User> RegistrationSucceeded;
 
-        private bool CanExecuteRegister(object parameter)
+        //при любом изменении поля сбрасываем ошибку и обновляем доступность кнопки
+        private void Update(ref string field, string value)
         {
-            var pwd = !string.IsNullOrEmpty(Password)
-                ? Password
-                : (parameter as PasswordBox)?.Password;
-
-            return !string.IsNullOrWhiteSpace(Login)
-                && !string.IsNullOrWhiteSpace(pwd)
-                && !string.IsNullOrWhiteSpace(FullName);
+            if (SetProperty(ref field, value))
+            {
+                ErrorMessage = null;
+                CommandManager.InvalidateRequerySuggested();
+            }
         }
 
-        private void ExecuteRegister(object parameter)
+        private bool CanExecuteRegister()
         {
-            if (parameter is PasswordBox pwdBox)
+            return !string.IsNullOrWhiteSpace(Login)
+                && !string.IsNullOrWhiteSpace(FullName)
+                && !string.IsNullOrWhiteSpace(Phone)
+                && !string.IsNullOrEmpty(Password)
+                && !string.IsNullOrEmpty(ConfirmPassword);
+        }
+
+        private void ExecuteRegister()
+        {
+            var login = Login.Trim();
+
+            if (login.Length < 3)
             {
-                Password = pwdBox.Password;
+                ErrorMessage = "Логин должен быть не короче 3 символов.";
+                return;
+            }
+
+            if (Password.Length < 6)
+            {
+                ErrorMessage = "Пароль должен быть не короче 6 символов.";
+                return;
+            }
+
+            if (Password != ConfirmPassword)
+            {
+                ErrorMessage = "Пароли не совпадают.";
+                return;
             }
 
             var user = new User
             {
-                Login = Login.Trim(),
+                Login = login,
                 Password = Password,
                 FullName = FullName.Trim(),
-                Phone = Phone?.Trim()
+                Phone = Phone.Trim()
             };
 
             try
@@ -94,8 +123,15 @@ namespace Curs.ViewModels
             }
             catch (Exception ex)
             {
-                ErrorMessage = "Ошибка регистрации: " + ex.Message;
+                ErrorMessage = "Ошибка регистрации: " + GetFullMessage(ex);
             }
+        }
+
+        private static string GetFullMessage(Exception ex)
+        {
+            while (ex.InnerException != null)
+                ex = ex.InnerException;
+            return ex.Message;
         }
     }
 }
