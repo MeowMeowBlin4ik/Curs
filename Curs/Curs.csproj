@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <Import Project="..\packages\EntityFramework.6.5.2\build\EntityFramework.props" Condition="Exists('..\packages\EntityFramework.6.5.2\build\EntityFramework.props')" />
   <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
@@ -104,6 +104,9 @@
     </ApplicationDefinition>
     <Compile Include="Data\HotelDatabaseService.cs" />
     <Compile Include="Data\HotelDbContext.cs" />
+    <Compile Include="EmployeeBookingWindow.xaml.cs">
+      <DependentUpon>EmployeeBookingWindow.xaml</DependentUpon>
+    </Compile>
     <Compile Include="GuestInfo.xaml.cs">
       <DependentUpon>GuestInfo.xaml</DependentUpon>
     </Compile>
@@ -124,12 +127,17 @@
     <Compile Include="StartWindow.xaml.cs">
       <DependentUpon>StartWindow.xaml</DependentUpon>
     </Compile>
+    <Compile Include="ViewModel\EmployeeBookingViewModel.cs" />
     <Compile Include="ViewModel\GuestInfoViewModel.cs" />
     <Compile Include="ViewModel\GuestViewModel.cs" />
     <Compile Include="ViewModel\LoginViewModel.cs" />
     <Compile Include="ViewModel\MainViewModel.cs" />
     <Compile Include="ViewModel\RegisterViewModel.cs" />
     <Compile Include="ViewModel\RelayCommand.cs" />
+    <Page Include="EmployeeBookingWindow.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
     <Page Include="GuestInfo.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>

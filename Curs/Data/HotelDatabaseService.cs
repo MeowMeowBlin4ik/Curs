@@ -174,7 +174,7 @@ namespace Curs.Data
         }
 
         //находит или создаёт карточку гостя и оформляет бронь одной транзакцией
-        public Booking CreateBooking(string fullName, string phone, int? userId, Room room, DateTime checkIn, DateTime checkOut)
+        public Booking CreateBooking(string fullName, string phone, int? userId, Room room, DateTime checkIn, DateTime checkOut, bool allowPhoneLinkedToAccount = false)
         {
             if (room == null)
                 throw new ArgumentException("Не выбран номер.");
@@ -184,7 +184,9 @@ namespace Curs.Data
                 throw new ArgumentException("Телефон указан неверно.");
             if (checkOut.Date <= checkIn.Date)
                 throw new ArgumentException("Дата выезда должна быть позже даты заезда.");
-            if (IsPhoneLinkedToAccount(normalizedPhone, userId))
+            // Для самостоятельного бронирования гостем телефон, привязанный к другому аккаунту, запрещён.
+            // Сотрудник может оформить бронь на существующую карточку зарегистрированного гостя.
+            if (!allowPhoneLinkedToAccount && IsPhoneLinkedToAccount(normalizedPhone, userId))
                 throw new InvalidOperationException("Этот номер привязан к аккаунту. Войдите в аккаунт через главное меню.");
 
             using (var db = new HotelDbContext())
@@ -195,7 +197,7 @@ namespace Curs.Data
                 if (dbRoom.Status != RoomStatus.Available)
                     throw new InvalidOperationException("Номер уже занят.");
 
-                var guest = FindOrCreateGuest(db, fullName.Trim(), normalizedPhone, userId);
+                var guest = FindOrCreateGuest(db, fullName.Trim(), normalizedPhone, userId, allowPhoneLinkedToAccount);
 
                 var booking = new Booking
                 {
@@ -216,7 +218,7 @@ namespace Curs.Data
             }
         }
 
-        private static Guest FindOrCreateGuest(HotelDbContext db, string fullName, string phone, int? userId)
+        private static Guest FindOrCreateGuest(HotelDbContext db, string fullName, string phone, int? userId, bool includeAccountGuests = false)
         {
             if (userId.HasValue)
             {
@@ -227,8 +229,11 @@ namespace Curs.Data
             }
 
             //ключ карточки: телефон. сравниваем в памяти, потому что форматы в БД могут отличаться
-            var found = db.Guests
-                .Where(g => g.UserId == null)
+            var guests = db.Guests.AsQueryable();
+            if (!includeAccountGuests)
+                guests = guests.Where(g => g.UserId == null);
+
+            var found = guests
                 .ToList()
                 .FirstOrDefault(g => SamePhone(g.Phone, phone));
 

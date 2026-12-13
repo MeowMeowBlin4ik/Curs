@@ -1,9 +1,12 @@
 ﻿using System;
 using System.Collections.ObjectModel;
 using System.Linq;
+using System.Windows;
 using System.Windows.Input;
 using Curs.Data;
 using Curs.Models;
+using Curs.Services;
+using Curs;
 
 namespace Curs.ViewModels
 {
@@ -11,6 +14,7 @@ namespace Curs.ViewModels
     {
         private readonly HotelDatabaseService _dbService;
         private readonly User _currentUser;
+        private readonly IDialogService _dialogService;
         private Booking _selectedBooking;
         private Room _selectedRoom;
         private AddService _selectedService;
@@ -18,10 +22,14 @@ namespace Curs.ViewModels
         private string _statusMessage;
         private bool _isBookingsPage;
 
-        public MainViewModel(User currentUser = null, HotelDatabaseService dbService = null)
+        public MainViewModel(
+            User currentUser = null,
+            HotelDatabaseService dbService = null,
+            IDialogService dialogService = null)
         {
             _currentUser = currentUser;
             _dbService = dbService ?? new HotelDatabaseService();
+            _dialogService = dialogService ?? new DefaultDialogService();
 
             Rooms = new ObservableCollection<Room>();
             RoomTypes = new ObservableCollection<RoomType>();
@@ -32,6 +40,7 @@ namespace Curs.ViewModels
             CheckInCommand = new RelayCommand(_ => ExecuteCheckIn(), _ => SelectedBooking != null);
             CompleteBookingCommand = new RelayCommand(_ => ExecuteComplete(), _ => SelectedBooking != null);
             CancelBookingCommand = new RelayCommand(_ => ExecuteCancel(), _ => SelectedBooking != null);
+            CreateBookingCommand = new RelayCommand(_ => ExecuteCreateBooking());
             AddServiceCommand = new RelayCommand(_ => ExecuteAddService(), _ => SelectedBooking != null && SelectedService != null && ServiceQuantity > 0);
 
             LoadData();
@@ -106,6 +115,7 @@ namespace Curs.ViewModels
         public ICommand CompleteBookingCommand { get; }
         public ICommand CancelBookingCommand { get; }
         public ICommand AddServiceCommand { get; }
+        public ICommand CreateBookingCommand { get; }
 
         public void LoadData()
         {
@@ -144,6 +154,54 @@ namespace Curs.ViewModels
             OnPropertyChanged(nameof(Metric1Value));
             OnPropertyChanged(nameof(Metric2Value));
             OnPropertyChanged(nameof(Metric3Value));
+        }
+
+        private void ExecuteCreateBooking()
+        {
+            if (SelectedRoom == null)
+            {
+                StatusMessage = "Сначала выберите номер.";
+                return;
+            }
+
+            if (SelectedRoom.Status != RoomStatus.Available)
+            {
+                StatusMessage = "Бронирование можно создать только для свободного номера.";
+                return;
+            }
+
+            var viewModel = new EmployeeBookingViewModel();
+            var window = new EmployeeBookingWindow(viewModel);
+
+            var owner = Application.Current.Windows
+                .OfType<Window>()
+                .FirstOrDefault(w => w.IsActive);
+
+            if (owner != null)
+                window.Owner = owner;
+
+            if (window.ShowDialog() != true)
+                return;
+
+            try
+            {
+                _dbService.CreateBooking(
+                    viewModel.FullName,
+                    viewModel.Phone,
+                    null,
+                    SelectedRoom,
+                    viewModel.CheckInDate.Value,
+                    viewModel.CheckOutDate.Value,
+                    allowPhoneLinkedToAccount: true);
+
+                StatusMessage = "Бронирование создано.";
+                SelectedRoom = null;
+                LoadData();
+            }
+            catch (Exception ex)
+            {
+                StatusMessage = "Ошибка создания бронирования: " + ex.Message;
+            }
         }
 
         private void ExecuteCheckIn()

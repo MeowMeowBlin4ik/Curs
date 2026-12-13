@@ -378,6 +378,13 @@
                             HorizontalAlignment="Right"
                             VerticalAlignment="Center">
                     <Button Style="{StaticResource ActionButton}"
+        Command="{Binding CreateBookingCommand}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="+" Margin="0,0,7,0"/>
+                            <TextBlock Text="Создать бронирование"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource ActionButton}"
                             Command="{Binding RefreshCommand}">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="↻" Margin="0,0,7,0"/>

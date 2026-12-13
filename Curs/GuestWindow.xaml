@@ -317,19 +317,8 @@
                         </ComboBox>
                     </StackPanel>
 
-                    <!--количество допуслуг -->
-                    <StackPanel Grid.Row="3" Margin="0,0,0,16">
-                        <TextBlock Text="Количество гостей / допуслуг"
-                                   Foreground="#65758B"
-                                   FontSize="12"
-                                   Margin="0,0,0,8"/>
-
-                        <TextBox Style="{StaticResource FormTextBox}"
-                                 Text="{Binding ServiceQuantity, UpdateSourceTrigger=PropertyChanged}"/>
-                    </StackPanel>
-
                     <!--сообщение статуса и кнопка -->
-                    <StackPanel Grid.Row="4">
+                    <StackPanel Grid.Row="3">
                         <TextBlock Text="{Binding StatusMessage}"
                                    Foreground="#347FE8"
                                    FontSize="13"
@@ -342,7 +331,6 @@
                                     Command="{Binding CreateBookingCommand}"/>
                         </StackPanel>
                     </StackPanel>
-
                 </Grid>
             </Border>
 
