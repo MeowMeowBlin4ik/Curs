@@ -1,5 +1,5 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
-<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+<?xml version='1.0' encoding='utf-8'?>
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003" ToolsVersion="15.0">
   <Import Project="..\packages\EntityFramework.6.5.2\build\EntityFramework.props" Condition="Exists('..\packages\EntityFramework.6.5.2\build\EntityFramework.props')" />
   <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
   <PropertyGroup>
@@ -103,7 +103,24 @@
       <SubType>Designer</SubType>
     </ApplicationDefinition>
     <Compile Include="Data\HotelDatabaseService.cs" />
+    <Compile Include="Data\HotelDatabaseService.Users.cs" />
+    <Compile Include="Data\HotelDatabaseService.Rooms.cs" />
+    <Compile Include="Data\HotelDatabaseService.Bookings.cs" />
+    <Compile Include="Data\HotelDatabaseService.Services.cs" />
     <Compile Include="Data\HotelDbContext.cs" />
+    <Compile Include="Data\Repositories\AdditionalServiceRepository.cs" />
+    <Compile Include="Data\Repositories\BookingRepository.cs" />
+    <Compile Include="Data\Repositories\RoomRepository.cs" />
+    <Compile Include="Data\Repositories\GuestRepository.cs" />
+    <Compile Include="Data\Repositories\UserRepository.cs" />
+    <Compile Include="Data\Repositories\Interfaces\IAdditionalServiceRepository.cs" />
+    <Compile Include="Data\Repositories\Interfaces\IBookingRepository.cs" />
+    <Compile Include="Data\Repositories\Interfaces\IRoomRepository.cs" />
+    <Compile Include="Data\Repositories\Interfaces\IGuestRepository.cs" />
+    <Compile Include="Data\Repositories\Interfaces\IUserRepository.cs" />
+    <Compile Include="EmployeeServiceWindow.xaml.cs">
+      <DependentUpon>EmployeeServiceWindow.xaml</DependentUpon>
+    </Compile>
     <Compile Include="EmployeeBookingWindow.xaml.cs">
       <DependentUpon>EmployeeBookingWindow.xaml</DependentUpon>
     </Compile>
@@ -128,12 +145,18 @@
       <DependentUpon>StartWindow.xaml</DependentUpon>
     </Compile>
     <Compile Include="ViewModel\EmployeeBookingViewModel.cs" />
+    <Compile Include="ViewModel\EmployeeServiceViewModel.cs" />
     <Compile Include="ViewModel\GuestInfoViewModel.cs" />
     <Compile Include="ViewModel\GuestViewModel.cs" />
     <Compile Include="ViewModel\LoginViewModel.cs" />
     <Compile Include="ViewModel\MainViewModel.cs" />
     <Compile Include="ViewModel\RegisterViewModel.cs" />
+    <Compile Include="ViewModel\RoomEditViewModel.cs" />
     <Compile Include="ViewModel\RelayCommand.cs" />
+    <Page Include="EmployeeServiceWindow.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
     <Page Include="EmployeeBookingWindow.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
@@ -150,6 +173,10 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
+    <Page Include="RoomEditWindow.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
     <Page Include="MainWindow.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
@@ -157,6 +184,9 @@
     <Compile Include="App.xaml.cs">
       <DependentUpon>App.xaml</DependentUpon>
       <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="RoomEditWindow.xaml.cs">
+      <DependentUpon>RoomEditWindow.xaml</DependentUpon>
     </Compile>
     <Compile Include="MainWindow.xaml.cs">
       <DependentUpon>MainWindow.xaml</DependentUpon>

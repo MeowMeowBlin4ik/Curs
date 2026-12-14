@@ -218,8 +218,11 @@ namespace Curs.Models
             {
                 var items = ServiceDetails
                     .Where(sd => sd.AddService != null)
-                    .Select(sd => sd.AddService.Name + " ×" + sd.Quantity);
+                    .GroupBy(sd => sd.AddService.Name)
+                    .Select(group => group.Key + " ×" + group.Count());
+
                 var text = string.Join(", ", items);
+
                 return text.Length == 0 ? "-" : text;
             }
         }

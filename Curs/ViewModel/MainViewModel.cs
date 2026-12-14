@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Windows;
@@ -42,11 +42,18 @@ namespace Curs.ViewModels
             CancelBookingCommand = new RelayCommand(_ => ExecuteCancel(), _ => SelectedBooking != null);
             CreateBookingCommand = new RelayCommand(_ => ExecuteCreateBooking());
             AddServiceCommand = new RelayCommand(_ => ExecuteAddService(), _ => SelectedBooking != null && SelectedService != null && ServiceQuantity > 0);
+            // Кнопка остаётся активной при выборе любой брони: обработчик покажет причину,
+            // если статус или даты не позволяют добавить услугу.
+            OpenAddServiceCommand = new RelayCommand(_ => ExecuteOpenAddService(), _ => SelectedBooking != null);
+            AddRoomCommand = new RelayCommand(_ => ExecuteAddRoom(), _ => IsAdmin);
+            EditRoomCommand = new RelayCommand(_ => ExecuteEditRoom(), _ => IsAdmin && SelectedRoom != null);
+            DeleteRoomCommand = new RelayCommand(_ => ExecuteDeleteRoom(), _ => IsAdmin && SelectedRoom != null);
 
             LoadData();
         }
 
         public User CurrentUser => _currentUser;
+        public bool IsAdmin => _currentUser is Admin;
 
         public ObservableCollection<Room> Rooms { get; }
         public ObservableCollection<RoomType> RoomTypes { get; }
@@ -56,13 +63,21 @@ namespace Curs.ViewModels
         public Booking SelectedBooking
         {
             get => _selectedBooking;
-            set => SetProperty(ref _selectedBooking, value);
+            set
+            {
+                if (SetProperty(ref _selectedBooking, value))
+                    System.Windows.Input.CommandManager.InvalidateRequerySuggested();
+            }
         }
 
         public Room SelectedRoom
         {
             get => _selectedRoom;
-            set => SetProperty(ref _selectedRoom, value);
+            set
+            {
+                if (SetProperty(ref _selectedRoom, value))
+                    System.Windows.Input.CommandManager.InvalidateRequerySuggested();
+            }
         }
 
         public AddService SelectedService
@@ -116,6 +131,10 @@ namespace Curs.ViewModels
         public ICommand CancelBookingCommand { get; }
         public ICommand AddServiceCommand { get; }
         public ICommand CreateBookingCommand { get; }
+        public ICommand OpenAddServiceCommand { get; }
+        public ICommand AddRoomCommand { get; }
+        public ICommand EditRoomCommand { get; }
+        public ICommand DeleteRoomCommand { get; }
 
         public void LoadData()
         {
@@ -154,6 +173,66 @@ namespace Curs.ViewModels
             OnPropertyChanged(nameof(Metric1Value));
             OnPropertyChanged(nameof(Metric2Value));
             OnPropertyChanged(nameof(Metric3Value));
+        }
+
+        private void ExecuteAddRoom()
+        {
+            if (!IsAdmin) return;
+            var viewModel = new RoomEditViewModel(RoomTypes);
+            var window = new RoomEditWindow(viewModel);
+            var owner = Application.Current.Windows.OfType<Window>().FirstOrDefault(w => w.IsActive);
+            if (owner != null) window.Owner = owner;
+            if (window.ShowDialog() != true) return;
+
+            try
+            {
+                _dbService.CreateRoom(viewModel.Number, viewModel.Floor, viewModel.SelectedRoomType.Id);
+                StatusMessage = "Номер добавлен.";
+                SelectedRoom = null;
+                LoadData();
+            }
+            catch (Exception ex) { StatusMessage = "Ошибка добавления номера: " + ex.Message; }
+        }
+
+        private void ExecuteEditRoom()
+        {
+            if (!IsAdmin || SelectedRoom == null) return;
+            var roomId = SelectedRoom.Id;
+            var viewModel = new RoomEditViewModel(RoomTypes, SelectedRoom);
+            var window = new RoomEditWindow(viewModel);
+            var owner = Application.Current.Windows.OfType<Window>().FirstOrDefault(w => w.IsActive);
+            if (owner != null) window.Owner = owner;
+            if (window.ShowDialog() != true) return;
+
+            try
+            {
+                _dbService.UpdateRoom(roomId, viewModel.Number, viewModel.Floor, viewModel.SelectedRoomType.Id);
+                StatusMessage = "Данные номера изменены.";
+                LoadData();
+                SelectedRoom = Rooms.FirstOrDefault(r => r.Id == roomId);
+            }
+            catch (Exception ex) { StatusMessage = "Ошибка изменения номера: " + ex.Message; }
+        }
+
+        private void ExecuteDeleteRoom()
+        {
+            if (!IsAdmin || SelectedRoom == null) return;
+            var room = SelectedRoom;
+            var result = MessageBox.Show(
+                "Удалить номер " + room.Number + "?",
+                "Удаление номера",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question);
+            if (result != MessageBoxResult.Yes) return;
+
+            try
+            {
+                _dbService.DeleteRoom(room.Id);
+                StatusMessage = "Номер удалён.";
+                SelectedRoom = null;
+                LoadData();
+            }
+            catch (Exception ex) { StatusMessage = "Ошибка удаления номера: " + ex.Message; }
         }
 
         private void ExecuteCreateBooking()
@@ -243,6 +322,79 @@ namespace Curs.ViewModels
             catch (Exception ex)
             {
                 StatusMessage = "Ошибка отмены: " + ex.Message;
+            }
+        }
+
+
+
+        private void ExecuteOpenAddService()
+        {
+            try
+            {
+                if (SelectedBooking == null)
+                {
+                    MessageBox.Show("Сначала выберите бронирование.");
+                    return;
+                }
+
+                int bookingId = SelectedBooking.Id;
+
+                if (SelectedBooking.BookingStatus != BookingStatus.Reserved &&
+                    SelectedBooking.BookingStatus != BookingStatus.Settled)
+                {
+                    MessageBox.Show("К этой брони нельзя добавлять услуги.");
+                    return;
+                }
+
+                if (SelectedBooking.CheckOutDate.Date <= DateTime.Today)
+                {
+                    MessageBox.Show("Период бронирования уже закончился.");
+                    return;
+                }
+
+                var viewModel = new EmployeeServiceViewModel(SelectedBooking, AddServices);
+                var window = new EmployeeServiceWindow(viewModel);
+
+                var owner = Application.Current.Windows
+                    .OfType<Window>()
+                    .FirstOrDefault(w => w.IsActive);
+
+                if (owner != null)
+                    window.Owner = owner;
+
+                bool? result = window.ShowDialog();
+
+                if (result != true)
+                    return;
+
+                if (viewModel.SelectedService == null)
+                {
+                    MessageBox.Show("Не выбрана услуга.");
+                    return;
+                }
+
+                foreach (var serviceDate in viewModel.GetDatesProvided())
+                {
+                    _dbService.AddServiceToBooking(
+                        bookingId,
+                        viewModel.SelectedService.Id,
+                        1,
+                        serviceDate);
+                }
+
+                StatusMessage = "Дополнительная услуга добавлена.";
+
+                LoadData();
+
+                SelectedBooking = Bookings.FirstOrDefault(b => b.Id == bookingId);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    ex.ToString(),
+                    "Ошибка дополнительной услуги",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
             }
         }
 

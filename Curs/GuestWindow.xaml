@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Гостиница «Уют»"
         Icon="/Hotel.ico"
-        Width="1100" Height="680"
+        Width="1300" Height="680"
         MinWidth="850" MinHeight="550"
         WindowStartupLocation="CenterScreen"
         Background="#F5F8FC"
@@ -396,10 +396,19 @@
                                                 Binding="{Binding BookingStatusDisplay}"
                                                 Width="120"
                                                 ElementStyle="{StaticResource CellText}"/>
-                            <DataGridTextColumn Header="Услуги"
-                                                Binding="{Binding ServicesSummary}"
-                                                Width="1.3*"
-                                                ElementStyle="{StaticResource CellText}"/>
+                            <DataGridTemplateColumn Header="Услуги"
+                                                    Width="2*"
+                                                    MinWidth="150">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding ServicesSummary}"
+                                                    ToolTip="{Binding ServicesSummary}"
+                                                    VerticalAlignment="Center"
+                                                    TextWrapping="NoWrap"
+                                                    TextTrimming="CharacterEllipsis"/>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
                             <DataGridTextColumn Header="Стоимость"
                                                 Binding="{Binding TotalPrice, StringFormat={}{0} ₽}"
                                                 Width="100"
