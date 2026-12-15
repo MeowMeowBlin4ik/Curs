@@ -92,7 +92,6 @@ namespace Curs.Data
             modelBuilder.Entity<ServicesDetails>().HasKey(sd => new { sd.BookingId, sd.AddServiceId, sd.DateProvided });
             modelBuilder.Entity<ServicesDetails>().Property(sd => sd.BookingId).HasColumnName("booking_id");
             modelBuilder.Entity<ServicesDetails>().Property(sd => sd.AddServiceId).HasColumnName("add_service_id");
-            modelBuilder.Entity<ServicesDetails>().Property(sd => sd.Quantity).HasColumnName("quantity");
             modelBuilder.Entity<ServicesDetails>().Property(sd => sd.PriceAtBooking).HasColumnName("price_at_booking");
             modelBuilder.Entity<ServicesDetails>().Property(sd => sd.DateProvided).HasColumnName("date_provided");
 

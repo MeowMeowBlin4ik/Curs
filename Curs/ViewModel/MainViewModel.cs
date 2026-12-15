@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Windows;
@@ -18,7 +18,6 @@ namespace Curs.ViewModels
         private Booking _selectedBooking;
         private Room _selectedRoom;
         private AddService _selectedService;
-        private int _serviceQuantity = 1;
         private string _statusMessage;
         private bool _isBookingsPage;
 
@@ -41,9 +40,8 @@ namespace Curs.ViewModels
             CompleteBookingCommand = new RelayCommand(_ => ExecuteComplete(), _ => SelectedBooking != null);
             CancelBookingCommand = new RelayCommand(_ => ExecuteCancel(), _ => SelectedBooking != null);
             CreateBookingCommand = new RelayCommand(_ => ExecuteCreateBooking());
-            AddServiceCommand = new RelayCommand(_ => ExecuteAddService(), _ => SelectedBooking != null && SelectedService != null && ServiceQuantity > 0);
-            // Кнопка остаётся активной при выборе любой брони: обработчик покажет причину,
-            // если статус или даты не позволяют добавить услугу.
+            AddServiceCommand = new RelayCommand(_ => ExecuteAddService(), _ => SelectedBooking != null && SelectedService != null);
+
             OpenAddServiceCommand = new RelayCommand(_ => ExecuteOpenAddService(), _ => SelectedBooking != null);
             AddRoomCommand = new RelayCommand(_ => ExecuteAddRoom(), _ => IsAdmin);
             EditRoomCommand = new RelayCommand(_ => ExecuteEditRoom(), _ => IsAdmin && SelectedRoom != null);
@@ -84,12 +82,6 @@ namespace Curs.ViewModels
         {
             get => _selectedService;
             set => SetProperty(ref _selectedService, value);
-        }
-
-        public int ServiceQuantity
-        {
-            get => _serviceQuantity;
-            set => SetProperty(ref _serviceQuantity, value);
         }
 
         public string StatusMessage
@@ -378,7 +370,6 @@ namespace Curs.ViewModels
                     _dbService.AddServiceToBooking(
                         bookingId,
                         viewModel.SelectedService.Id,
-                        1,
                         serviceDate);
                 }
 
@@ -402,7 +393,7 @@ namespace Curs.ViewModels
         {
             try
             {
-                _dbService.AddServiceToBooking(SelectedBooking.Id, SelectedService.Id, ServiceQuantity, DateTime.Today);
+                _dbService.AddServiceToBooking(SelectedBooking.Id, SelectedService.Id, DateTime.Today);
                 StatusMessage = "Допуслуга добавлена.";
                 LoadData();
             }

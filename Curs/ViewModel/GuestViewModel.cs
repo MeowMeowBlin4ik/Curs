@@ -19,7 +19,6 @@ namespace Curs.ViewModels
         private AddService _selectedService;
         private DateTime _checkInDate = DateTime.Today;
         private DateTime _checkOutDate = DateTime.Today.AddDays(1);
-        private int _serviceQuantity = 1;
         private string _statusMessage;
         private bool _isBookingsPage;
 
@@ -36,7 +35,7 @@ namespace Curs.ViewModels
 
             RefreshCommand = new RelayCommand(_ => LoadData());
             CreateBookingCommand = new RelayCommand(_ => ExecuteCreateBooking(), _ => SelectedRoom != null && CheckOutDate.Date > CheckInDate.Date);
-            AddServiceCommand = new RelayCommand(_ => ExecuteAddService(), _ => SelectedBooking != null && SelectedService != null && ServiceQuantity > 0);
+            AddServiceCommand = new RelayCommand(_ => ExecuteAddService(), _ => SelectedBooking != null && SelectedService != null);
             ShowBookingFormCommand = new RelayCommand(_ => IsBookingsPage = false);
             ShowBookingsCommand = new RelayCommand(_ => ShowBookings());
 
@@ -88,12 +87,6 @@ namespace Curs.ViewModels
         {
             get => _checkOutDate;
             set => SetProperty(ref _checkOutDate, value);
-        }
-
-        public int ServiceQuantity
-        {
-            get => _serviceQuantity;
-            set => SetProperty(ref _serviceQuantity, value);
         }
 
         public string StatusMessage
@@ -230,7 +223,7 @@ namespace Curs.ViewModels
         {
             try
             {
-                _dbService.AddServiceToBooking(SelectedBooking.Id, SelectedService.Id, ServiceQuantity, DateTime.Today);
+                _dbService.AddServiceToBooking(SelectedBooking.Id, SelectedService.Id, DateTime.Today);
                 StatusMessage = "Услуга добавлена к бронированию.";
                 LoadData();
             }
