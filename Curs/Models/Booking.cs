@@ -40,7 +40,6 @@ namespace Curs.Models
     {
         private int _bookingId;
         private int _addServiceId;
-        private int _quantity;
         private int _priceAtBooking;
         private DateTime _dateProvided;
         private AddService _addService;
@@ -68,12 +67,6 @@ namespace Curs.Models
         {
             get => _booking;
             set => SetProperty(ref _booking, value);
-        }
-
-        public int Quantity
-        {
-            get => _quantity;
-            set => SetProperty(ref _quantity, value);
         }
 
         public int PriceAtBooking
@@ -169,18 +162,23 @@ namespace Curs.Models
 
         public virtual ObservableCollection<ServicesDetails> ServiceDetails { get; set; } = new ObservableCollection<ServicesDetails>();
 
-        public void AddServiceDetail(AddService service, int quantity, DateTime dateProvided)
+        public void AddServiceDetail(AddService service, DateTime dateProvided)
         {
-            if (service == null || quantity <= 0) return;
+            if (service == null) return;
+
+            // Одна запись соответствует одной услуге на конкретную дату.
+            if (ServiceDetails.Any(sd =>
+                sd.AddServiceId == service.Id &&
+                sd.DateProvided.Date == dateProvided.Date))
+                return;
 
             var detail = new ServicesDetails
             {
                 BookingId = Id,
                 AddServiceId = service.Id,
                 AddService = service,
-                Quantity = quantity,
                 PriceAtBooking = service.PricePerDay,
-                DateProvided = dateProvided
+                DateProvided = dateProvided.Date
             };
 
             ServiceDetails.Add(detail);
@@ -191,7 +189,7 @@ namespace Curs.Models
         {
             var nights = Math.Max(1, (CheckOutDate.Date - CheckInDate.Date).Days);
             var roomCost = nights * (Room?.RoomType?.PricePerNight ?? 0);
-            var servicesCost = ServiceDetails.Sum(s => s.Quantity * s.PriceAtBooking);
+            var servicesCost = ServiceDetails.Sum(s => s.PriceAtBooking);
             TotalPrice = roomCost + servicesCost;
         }
 

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using Curs.Models;
@@ -9,12 +9,27 @@ namespace Curs.Data
 {
     public partial class HotelDatabaseService
     {
-        public List<Room> GetRooms()
+        public List<Room> GetRooms(DateTime checkIn, DateTime checkOut)
         {
+            if (checkOut.Date <= checkIn.Date)
+                throw new ArgumentException("Дата выезда должна быть позже даты заезда.");
+
             using (var db = new HotelDbContext())
             {
                 IRoomRepository rooms = new RoomRepository(db);
-                return rooms.GetAll();
+                return rooms.GetAll(checkIn.Date, checkOut.Date);
+            }
+        }
+
+        public List<Room> GetAvailableRooms(DateTime checkIn, DateTime checkOut)
+        {
+            if (checkOut.Date <= checkIn.Date)
+                return new List<Room>();
+
+            using (var db = new HotelDbContext())
+            {
+                IRoomRepository rooms = new RoomRepository(db);
+                return rooms.GetAvailable(checkIn.Date, checkOut.Date);
             }
         }
 
@@ -43,8 +58,7 @@ namespace Curs.Data
                 {
                     Number = number,
                     Floor = floor,
-                    RoomTypeId = roomTypeId,
-                    Status = RoomStatus.Available
+                    RoomTypeId = roomTypeId
                 });
                 db.SaveChanges();
             }
@@ -84,10 +98,13 @@ namespace Curs.Data
                 var room = rooms.GetById(id);
                 if (room == null)
                     throw new InvalidOperationException("Номер не найден.");
-                if (room.Status == RoomStatus.Occupied)
-                    throw new InvalidOperationException("Нельзя удалить занятый номер.");
+                if (db.Bookings.Any(b => b.RoomId == id &&
+                    (b.BookingStatusText == "Reserved" || b.BookingStatusText == "Settled") &&
+                    b.CheckOutDate > DateTime.Today))
+                    throw new InvalidOperationException("Нельзя удалить номер с действующим или будущим бронированием.");
+
                 if (db.Bookings.Any(b => b.RoomId == id))
-                    throw new InvalidOperationException("Нельзя удалить номер, по которому есть бронирования.");
+                    throw new InvalidOperationException("Нельзя удалить номер, по которому сохранена история бронирований.");
 
                 rooms.Delete(room);
                 db.SaveChanges();

@@ -275,8 +275,15 @@
                                        FontSize="12"
                                        Margin="0,0,0,8"/>
 
-                            <TextBox Style="{StaticResource FormTextBox}"
-                                     Text="{Binding CheckInDate, StringFormat=dd.MM.yyyy, UpdateSourceTrigger=PropertyChanged}"/>
+                            <DatePicker Height="40"
+                                        Padding="8,0"
+                                        Background="#F8FAFD"
+                                        Foreground="#26364A"
+                                        BorderBrush="#DCE4EF"
+                                        BorderThickness="1"
+                                        FontSize="13"
+                                        SelectedDateFormat="Short"
+                                        SelectedDate="{Binding CheckInDate, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                         </StackPanel>
 
                         <StackPanel Grid.Column="1"
@@ -286,8 +293,15 @@
                                        FontSize="12"
                                        Margin="0,0,0,8"/>
 
-                            <TextBox Style="{StaticResource FormTextBox}"
-                                     Text="{Binding CheckOutDate, StringFormat=dd.MM.yyyy, UpdateSourceTrigger=PropertyChanged}"/>
+                            <DatePicker Height="40"
+                                        Padding="8,0"
+                                        Background="#F8FAFD"
+                                        Foreground="#26364A"
+                                        BorderBrush="#DCE4EF"
+                                        BorderThickness="1"
+                                        FontSize="13"
+                                        SelectedDateFormat="Short"
+                                        SelectedDate="{Binding CheckOutDate, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                         </StackPanel>
                     </Grid>
 
@@ -317,8 +331,29 @@
                         </ComboBox>
                     </StackPanel>
 
+                    <!--описание выбранного номера -->
+                    <Border Grid.Row="3"
+                            Background="#F8FAFD"
+                            BorderBrush="#E4EAF2"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Padding="12"
+                            Margin="0,0,0,18">
+                        <StackPanel>
+                            <TextBlock Text="Описание номера"
+                                       Foreground="#65758B"
+                                       FontSize="12"
+                                       FontWeight="SemiBold"
+                                       Margin="0,0,0,6"/>
+                            <TextBlock Text="{Binding SelectedRoom.RoomType.Description, TargetNullValue='Выберите номер, чтобы увидеть описание.', FallbackValue='Выберите номер, чтобы увидеть описание.'}"
+                                       Foreground="#34445A"
+                                       FontSize="13"
+                                       TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Border>
+
                     <!--сообщение статуса и кнопка -->
-                    <StackPanel Grid.Row="3">
+                    <StackPanel Grid.Row="4">
                         <TextBlock Text="{Binding StatusMessage}"
                                    Foreground="#347FE8"
                                    FontSize="13"

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using Curs.Models;
@@ -18,7 +18,7 @@ namespace Curs.Data
             }
         }
 
-        public void AddServiceToBooking(int bookingId, int addServiceId, int quantity, DateTime dateProvided)
+        public void AddServiceToBooking(int bookingId, int addServiceId, DateTime dateProvided)
         {
             using (var db = new HotelDbContext())
             {
@@ -31,8 +31,6 @@ namespace Curs.Data
                     throw new InvalidOperationException("Бронирование не найдено.");
                 if (service == null)
                     throw new InvalidOperationException("Услуга не найдена.");
-                if (quantity <= 0)
-                    throw new InvalidOperationException("Количество услуги должно быть больше нуля.");
                 if (booking.BookingStatus != BookingStatus.Reserved && booking.BookingStatus != BookingStatus.Settled)
                     throw new InvalidOperationException("Услуги можно добавлять только к активному бронированию.");
                 if (booking.CheckOutDate.Date <= DateTime.Today)
@@ -62,17 +60,14 @@ namespace Curs.Data
                 var existing = booking.ServiceDetails
                     .FirstOrDefault(sd => sd.AddServiceId == service.Id && sd.DateProvided.Date == date);
 
-                if (existing != null)
-                {
-                    existing.Quantity += quantity;
-                }
-                else
+                // Одна услуга хранится одной записью на конкретную дату.
+                // Повторный вызов не увеличивает количество и не меняет стоимость.
+                if (existing == null)
                 {
                     services.AddDetail(new ServicesDetails
                     {
                         BookingId = booking.Id,
                         AddServiceId = service.Id,
-                        Quantity = quantity,
                         PriceAtBooking = service.PricePerDay,
                         DateProvided = date
                     });

@@ -64,8 +64,8 @@ namespace Curs.Data
             modelBuilder.Entity<Room>().Property(r => r.Id).HasColumnName("id");
             modelBuilder.Entity<Room>().Property(r => r.Floor).HasColumnName("floor");
             modelBuilder.Entity<Room>().Property(r => r.Number).HasColumnName("number");
+            // Статус номера вычисляется по датам бронирований и не хранится в rooms.
             modelBuilder.Entity<Room>().Ignore(r => r.Status);
-            modelBuilder.Entity<Room>().Property(r => r.StatusText).HasColumnName("status");
             modelBuilder.Entity<Room>().Property(r => r.RoomTypeId).HasColumnName("room_type_id");
 
             // bookings

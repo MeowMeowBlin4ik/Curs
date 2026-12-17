@@ -1,3 +1,4 @@
+﻿using System;
 using System.Collections.Generic;
 using System.Data.Entity;
 using System.Linq;
@@ -17,10 +18,45 @@ namespace Curs.Data.Repositories
 
         public List<Room> GetAll()
         {
-            return _context.Rooms
+            return GetAll(DateTime.Today, DateTime.Today.AddDays(1));
+        }
+
+        public List<Room> GetAll(DateTime checkIn, DateTime checkOut)
+        {
+            var rooms = _context.Rooms
                 .Include(r => r.RoomType)
                 .OrderBy(r => r.Number)
                 .ToList();
+
+            SetAvailability(rooms, checkIn.Date, checkOut.Date);
+            return rooms;
+        }
+
+        public List<Room> GetAvailable(DateTime checkIn, DateTime checkOut)
+        {
+            var rooms = _context.Rooms
+                .Include(r => r.RoomType)
+                .OrderBy(r => r.Number)
+                .ToList();
+
+            SetAvailability(rooms, checkIn.Date, checkOut.Date);
+            return rooms.Where(r => r.Status == RoomStatus.Available).ToList();
+        }
+
+        private void SetAvailability(List<Room> rooms, DateTime checkIn, DateTime checkOut)
+        {
+            var roomIds = rooms.Select(r => r.Id).ToList();
+            var occupiedIds = _context.Bookings
+                .Where(b => roomIds.Contains(b.RoomId)
+                    && (b.BookingStatusText == "Reserved" || b.BookingStatusText == "Settled")
+                    && b.CheckInDate < checkOut
+                    && b.CheckOutDate > checkIn)
+                .Select(b => b.RoomId)
+                .Distinct()
+                .ToList();
+
+            foreach (var room in rooms)
+                room.Status = occupiedIds.Contains(room.Id) ? RoomStatus.Occupied : RoomStatus.Available;
         }
 
         public List<RoomType> GetAllRoomTypes()

@@ -90,18 +90,6 @@ namespace Curs.Models
             set => SetProperty(ref _status, value);
         }
 
-        //текстовое представление для столбца status
-        public string StatusText
-        {
-            get => _status.ToString();
-            set
-            {
-                if (!Enum.TryParse(value, true, out RoomStatus parsed))
-                    throw new InvalidOperationException("Неизвестный статус номера: " + value);
-                Status = parsed;
-            }
-        }
-
         //подпись статуса для интерфейса
         public string StatusDisplay => Status == RoomStatus.Available ? "Свободен" : "Занят";
 

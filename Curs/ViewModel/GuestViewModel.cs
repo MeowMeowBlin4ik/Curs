@@ -80,13 +80,27 @@ namespace Curs.ViewModels
         public DateTime CheckInDate
         {
             get => _checkInDate;
-            set => SetProperty(ref _checkInDate, value);
+            set
+            {
+                if (SetProperty(ref _checkInDate, value))
+                {
+                    LoadAvailableRooms();
+                    System.Windows.Input.CommandManager.InvalidateRequerySuggested();
+                }
+            }
         }
 
         public DateTime CheckOutDate
         {
             get => _checkOutDate;
-            set => SetProperty(ref _checkOutDate, value);
+            set
+            {
+                if (SetProperty(ref _checkOutDate, value))
+                {
+                    LoadAvailableRooms();
+                    System.Windows.Input.CommandManager.InvalidateRequerySuggested();
+                }
+            }
         }
 
         public string StatusMessage
@@ -124,9 +138,7 @@ namespace Curs.ViewModels
         {
             try
             {
-                Rooms.Clear();
-                foreach (var room in _dbService.GetRooms().Where(r => r.Status == RoomStatus.Available))
-                    Rooms.Add(room);
+                LoadAvailableRooms();
 
                 AddServices.Clear();
                 foreach (var srv in _dbService.GetAddServices())
@@ -138,6 +150,19 @@ namespace Curs.ViewModels
             {
                 StatusMessage = "Ошибка БД: " + GetFullMessage(ex);
             }
+        }
+
+        private void LoadAvailableRooms()
+        {
+            Rooms.Clear();
+            if (CheckOutDate.Date <= CheckInDate.Date)
+                return;
+
+            foreach (var room in _dbService.GetAvailableRooms(CheckInDate, CheckOutDate))
+                Rooms.Add(room);
+
+            if (SelectedRoom != null && Rooms.All(r => r.Id != SelectedRoom.Id))
+                SelectedRoom = null;
         }
 
         private void LoadBookings()

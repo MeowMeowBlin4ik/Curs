@@ -129,10 +129,6 @@ namespace Curs.Models
         {
             if (booking == null) return;
             booking.BookingStatus = BookingStatus.Settled;
-            if (booking.Room != null)
-            {
-                booking.Room.SetStatus(RoomStatus.Occupied);
-            }
         }
 
         public Booking CreateBooking(Guest guest, Room room, DateTime checkIn, DateTime checkOut)

@@ -26,6 +26,7 @@ namespace Curs
             RoomsActions.Visibility = Visibility.Visible;
             BookingsActions.Visibility = Visibility.Collapsed;
             RoomsTable.Visibility = Visibility.Visible;
+            RoomDateFilters.Visibility = Visibility.Visible;
             BookingsTable.Visibility = Visibility.Collapsed;
 
             SetBookingsPage(false);
@@ -42,6 +43,7 @@ namespace Curs
             RoomsActions.Visibility = Visibility.Collapsed;
             BookingsActions.Visibility = Visibility.Visible;
             RoomsTable.Visibility = Visibility.Collapsed;
+            RoomDateFilters.Visibility = Visibility.Collapsed;
             BookingsTable.Visibility = Visibility.Visible;
 
             SetBookingsPage(true);

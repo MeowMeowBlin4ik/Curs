@@ -20,6 +20,8 @@ namespace Curs.ViewModels
         private AddService _selectedService;
         private string _statusMessage;
         private bool _isBookingsPage;
+        private DateTime? _roomCheckInDate;
+        private DateTime? _roomCheckOutDate;
 
         public MainViewModel(
             User currentUser = null,
@@ -34,8 +36,11 @@ namespace Curs.ViewModels
             RoomTypes = new ObservableCollection<RoomType>();
             AddServices = new ObservableCollection<AddService>();
             Bookings = new ObservableCollection<Booking>();
+            RoomCheckInDate = DateTime.Today;
+            RoomCheckOutDate = DateTime.Today.AddDays(1);
 
             RefreshCommand = new RelayCommand(_ => LoadData());
+            ApplyRoomDateFilterCommand = new RelayCommand(_ => ApplyRoomDateFilter());
             CheckInCommand = new RelayCommand(_ => ExecuteCheckIn(), _ => SelectedBooking != null);
             CompleteBookingCommand = new RelayCommand(_ => ExecuteComplete(), _ => SelectedBooking != null);
             CancelBookingCommand = new RelayCommand(_ => ExecuteCancel(), _ => SelectedBooking != null);
@@ -78,6 +83,18 @@ namespace Curs.ViewModels
             }
         }
 
+        public DateTime? RoomCheckInDate
+        {
+            get => _roomCheckInDate;
+            set => SetProperty(ref _roomCheckInDate, value);
+        }
+
+        public DateTime? RoomCheckOutDate
+        {
+            get => _roomCheckOutDate;
+            set => SetProperty(ref _roomCheckOutDate, value);
+        }
+
         public AddService SelectedService
         {
             get => _selectedService;
@@ -118,6 +135,7 @@ namespace Curs.ViewModels
             : Rooms.Count(r => r.Status == RoomStatus.Occupied);
 
         public ICommand RefreshCommand { get; }
+        public ICommand ApplyRoomDateFilterCommand { get; }
         public ICommand CheckInCommand { get; }
         public ICommand CompleteBookingCommand { get; }
         public ICommand CancelBookingCommand { get; }
@@ -133,7 +151,7 @@ namespace Curs.ViewModels
             try
             {
                 Rooms.Clear();
-                foreach (var r in _dbService.GetRooms())
+                foreach (var r in _dbService.GetRooms(RoomCheckInDate ?? DateTime.Today, RoomCheckOutDate ?? DateTime.Today.AddDays(1)))
                     Rooms.Add(r);
 
                 RoomTypes.Clear();
@@ -155,6 +173,25 @@ namespace Curs.ViewModels
 
             //после каждой загрузки пересчитываем метрики сверху
             RaiseMetricsChanged();
+        }
+
+        private void ApplyRoomDateFilter()
+        {
+            if (!RoomCheckInDate.HasValue || !RoomCheckOutDate.HasValue)
+            {
+                StatusMessage = "Укажите даты заезда и выезда.";
+                return;
+            }
+
+            if (RoomCheckOutDate.Value.Date <= RoomCheckInDate.Value.Date)
+            {
+                StatusMessage = "Дата выезда должна быть позже даты заезда.";
+                return;
+            }
+
+            SelectedRoom = null;
+            LoadData();
+            StatusMessage = "Доступность номеров обновлена на выбранный период.";
         }
 
         private void RaiseMetricsChanged()
@@ -235,12 +272,6 @@ namespace Curs.ViewModels
                 return;
             }
 
-            if (SelectedRoom.Status != RoomStatus.Available)
-            {
-                StatusMessage = "Бронирование можно создать только для свободного номера.";
-                return;
-            }
-
             var viewModel = new EmployeeBookingViewModel();
             var window = new EmployeeBookingWindow(viewModel);
 
@@ -279,7 +310,7 @@ namespace Curs.ViewModels
         {
             try
             {
-                _dbService.SetBookingStatus(SelectedBooking.Id, BookingStatus.Settled, RoomStatus.Occupied);
+                _dbService.SetBookingStatus(SelectedBooking.Id, BookingStatus.Settled);
                 StatusMessage = "Гость заселён.";
                 LoadData();
             }
@@ -293,7 +324,7 @@ namespace Curs.ViewModels
         {
             try
             {
-                _dbService.SetBookingStatus(SelectedBooking.Id, BookingStatus.Completed, RoomStatus.Available);
+                _dbService.SetBookingStatus(SelectedBooking.Id, BookingStatus.Completed);
                 StatusMessage = "Бронирование завершено, номер освобождён.";
                 LoadData();
             }
@@ -307,7 +338,7 @@ namespace Curs.ViewModels
         {
             try
             {
-                _dbService.SetBookingStatus(SelectedBooking.Id, BookingStatus.Cancelled, RoomStatus.Available);
+                _dbService.SetBookingStatus(SelectedBooking.Id, BookingStatus.Cancelled);
                 StatusMessage = "Бронирование отменено.";
                 LoadData();
             }

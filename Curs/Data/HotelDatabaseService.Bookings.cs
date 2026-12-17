@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using Curs.Models;
@@ -61,8 +61,14 @@ namespace Curs.Data
 
                 if (dbRoom == null)
                     throw new InvalidOperationException("Номер не найден.");
-                if (dbRoom.Status != RoomStatus.Available)
-                    throw new InvalidOperationException("Номер уже занят.");
+                bool hasOverlap = db.Bookings.Any(b =>
+                    b.RoomId == dbRoom.Id &&
+                    (b.BookingStatusText == "Reserved" || b.BookingStatusText == "Settled") &&
+                    b.CheckInDate < checkOut.Date &&
+                    b.CheckOutDate > checkIn.Date);
+
+                if (hasOverlap)
+                    throw new InvalidOperationException("Номер уже забронирован на выбранные даты. Выберите другой период или номер.");
 
                 var guest = FindOrCreateGuest(db, fullName.Trim(), normalizedPhone, userId,
                     allowPhoneLinkedToAccount);
@@ -79,7 +85,6 @@ namespace Curs.Data
                 booking.RecalculateTotalPrice();
 
                 bookings.Add(booking);
-                dbRoom.SetStatus(RoomStatus.Occupied);
                 db.SaveChanges();
                 return booking;
             }
@@ -114,7 +119,7 @@ namespace Curs.Data
             return card;
         }
 
-        public void SetBookingStatus(int bookingId, BookingStatus newStatus, RoomStatus? roomStatus = null)
+        public void SetBookingStatus(int bookingId, BookingStatus newStatus)
         {
             using (var db = new HotelDbContext())
             {
@@ -124,9 +129,6 @@ namespace Curs.Data
                     return;
 
                 booking.BookingStatus = newStatus;
-                if (roomStatus.HasValue && booking.Room != null)
-                    booking.Room.SetStatus(roomStatus.Value);
-
                 db.SaveChanges();
             }
         }
