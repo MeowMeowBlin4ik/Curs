@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using Curs.Models;
 
 namespace Curs.Data.Repositories.Interfaces
@@ -7,6 +7,8 @@ namespace Curs.Data.Repositories.Interfaces
     {
         List<AddService> GetAll();
         AddService GetById(int id);
+        void Add(AddService service);
+        void Update(AddService service);
         void AddDetail(ServicesDetails detail);
     }
 }

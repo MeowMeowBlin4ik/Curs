@@ -85,6 +85,7 @@ namespace Curs.Data
             modelBuilder.Entity<AddService>().Property(s => s.Name).HasColumnName("name");
             modelBuilder.Entity<AddService>().Property(s => s.Description).HasColumnName("description");
             modelBuilder.Entity<AddService>().Property(s => s.PricePerDay).HasColumnName("price_per_day");
+            modelBuilder.Entity<AddService>().Property(s => s.ServiceType).HasColumnName("service_type");
 
             // services_details
             modelBuilder.Entity<ServicesDetails>().ToTable("services_details");

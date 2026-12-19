@@ -1,4 +1,4 @@
-<Window x:Class="Curs.EmployeeServiceWindow"
+﻿<Window x:Class="Curs.EmployeeServiceWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Добавление дополнительной услуги"
@@ -47,7 +47,7 @@
                             Height="36" FontSize="13"/>
             </StackPanel>
             <StackPanel Visibility="{Binding IsSingleDateRequired, Converter={StaticResource BoolToVisibility}}">
-                <TextBlock Text="Дата трансфера" Style="{StaticResource FieldLabel}"/>
+                <TextBlock Text="Дата оказания услуги" Style="{StaticResource FieldLabel}"/>
                 <DatePicker SelectedDate="{Binding SelectedDate, UpdateSourceTrigger=PropertyChanged}"
                             DisplayDateStart="{Binding DateMin, Mode=OneWay}" DisplayDateEnd="{Binding DateMax, Mode=OneWay}"
                             Height="36" FontSize="13"/>

@@ -50,19 +50,19 @@ namespace Curs.ViewModels
             }
         }
 
-        // Даты выбираются для завтрака, парковки, трансфера и уборки.
-        // SPA, мини-бар и поздний выезд получают дату автоматически.
+        // Тип даты задаётся в карточке услуги, а не определяется по её идентификатору.
         public bool IsDateRangeRequired => SelectedService != null &&
-            (SelectedService.Id == 1 || SelectedService.Id == 2 || SelectedService.Id == 5);
+            SelectedService.ServiceType == AdditionalServiceTypes.Daily;
 
-        public bool IsSingleDateRequired => SelectedService != null && SelectedService.Id == 4;
+        public bool IsSingleDateRequired => SelectedService != null &&
+            SelectedService.ServiceType == AdditionalServiceTypes.SingleDate;
         public bool IsDateRequired => IsDateRangeRequired || IsSingleDateRequired;
         public bool IsDateAutomatic => !IsDateRequired;
 
         public DateTime DateMin => _booking.CheckInDate.Date > DateTime.Today
             ? _booking.CheckInDate.Date : DateTime.Today;
 
-        public DateTime DateMax => SelectedService != null && SelectedService.Id == 4
+        public DateTime DateMax => SelectedService != null && SelectedService.ServiceType == AdditionalServiceTypes.SingleDate
             ? _booking.CheckOutDate.Date
             : _booking.CheckOutDate.Date.AddDays(-1);
 
@@ -96,14 +96,13 @@ namespace Curs.ViewModels
 
         public System.Collections.Generic.List<DateTime> GetDatesProvided()
         {
-            if (SelectedService.Id == 7)
+            if (SelectedService.ServiceType == AdditionalServiceTypes.OneTime)
+                return new System.Collections.Generic.List<DateTime> { DateMin };
+
+            if (SelectedService.ServiceType == AdditionalServiceTypes.CheckoutDate)
                 return new System.Collections.Generic.List<DateTime> { _booking.CheckOutDate.Date };
 
-            // Разовые услуги получают сегодняшнюю дату независимо от дат проживания.
-            if (SelectedService.Id == 3 || SelectedService.Id == 6 || SelectedService.Id == 7)
-                return new System.Collections.Generic.List<DateTime> { DateTime.Today };
-
-            if (SelectedService.Id == 4)
+            if (SelectedService.ServiceType == AdditionalServiceTypes.SingleDate)
                 return new System.Collections.Generic.List<DateTime> { SelectedDate.Value.Date };
 
             var dates = new System.Collections.Generic.List<DateTime>();

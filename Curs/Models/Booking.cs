@@ -10,6 +10,7 @@ namespace Curs.Models
         private string _name;
         private string _description;
         private int _pricePerDay;
+        private string _serviceType = AdditionalServiceTypes.Daily;
 
         public int Id
         {
@@ -34,6 +35,45 @@ namespace Curs.Models
             get => _pricePerDay;
             set => SetProperty(ref _pricePerDay, value);
         }
+
+        public string ServiceType
+        {
+            get => _serviceType;
+            set
+            {
+                if (SetProperty(ref _serviceType, value))
+                    OnPropertyChanged(nameof(ServiceTypeDisplay));
+            }
+        }
+
+        public string ServiceTypeDisplay
+        {
+            get
+            {
+                switch (ServiceType)
+                {
+                    case AdditionalServiceTypes.Daily: return "Ежедневная";
+                    case AdditionalServiceTypes.SingleDate: return "На дату";
+                    case AdditionalServiceTypes.OneTime: return "Одноразовая";
+                    case AdditionalServiceTypes.CheckoutDate: return "В день выезда";
+                    default: return "Не задан";
+                }
+            }
+        }
+    }
+
+    public static class AdditionalServiceTypes
+    {
+        public const string Daily = "Daily";
+        public const string SingleDate = "SingleDate";
+        public const string OneTime = "OneTime";
+        public const string CheckoutDate = "CheckoutDate";
+    }
+
+    public class AdditionalServiceTypeOption
+    {
+        public string Code { get; set; }
+        public string Title { get; set; }
     }
 
     public class ServicesDetails : ObservableObject

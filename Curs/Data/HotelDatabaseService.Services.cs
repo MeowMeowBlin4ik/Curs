@@ -18,6 +18,60 @@ namespace Curs.Data
             }
         }
 
+        public void CreateAdditionalService(string name, string description, int pricePerDay, string serviceType)
+        {
+            ValidateAdditionalService(name, pricePerDay, serviceType);
+
+            using (var db = new HotelDbContext())
+            {
+                var repository = new AdditionalServiceRepository(db);
+                repository.Add(new AddService
+                {
+                    Name = name.Trim(),
+                    Description = string.IsNullOrWhiteSpace(description) ? null : description.Trim(),
+                    PricePerDay = pricePerDay,
+                    ServiceType = serviceType
+                });
+                db.SaveChanges();
+            }
+        }
+
+        public void UpdateAdditionalService(int id, string name, string description, int pricePerDay, string serviceType)
+        {
+            ValidateAdditionalService(name, pricePerDay, serviceType);
+
+            using (var db = new HotelDbContext())
+            {
+                var repository = new AdditionalServiceRepository(db);
+                if (repository.GetById(id) == null)
+                    throw new InvalidOperationException("Дополнительная услуга не найдена.");
+
+                repository.Update(new AddService
+                {
+                    Id = id,
+                    Name = name.Trim(),
+                    Description = string.IsNullOrWhiteSpace(description) ? null : description.Trim(),
+                    PricePerDay = pricePerDay,
+                    ServiceType = serviceType
+                });
+                db.SaveChanges();
+            }
+        }
+
+        private static void ValidateAdditionalService(string name, int pricePerDay, string serviceType)
+        {
+            if (string.IsNullOrWhiteSpace(name))
+                throw new InvalidOperationException("Введите название услуги.");
+            if (pricePerDay <= 0)
+                throw new InvalidOperationException("Стоимость услуги должна быть больше нуля.");
+
+            if (serviceType != AdditionalServiceTypes.Daily &&
+                serviceType != AdditionalServiceTypes.SingleDate &&
+                serviceType != AdditionalServiceTypes.OneTime &&
+                serviceType != AdditionalServiceTypes.CheckoutDate)
+                throw new InvalidOperationException("Выберите корректный тип услуги.");
+        }
+
         public void AddServiceToBooking(int bookingId, int addServiceId, DateTime dateProvided)
         {
             using (var db = new HotelDbContext())
@@ -40,21 +94,27 @@ namespace Curs.Data
                     ? booking.CheckInDate.Date : DateTime.Today;
                 var date = dateProvided.Date;
 
-                // SPA, мини-бар и поздний выезд — разовые услуги без выбора даты.
-                if (addServiceId == 3 || addServiceId == 6 || addServiceId == 7)
+                if (service.ServiceType == AdditionalServiceTypes.OneTime)
                 {
-                    date = DateTime.Today;
+                    date = todayOrCheckIn;
                 }
-                // Трансфер может быть оказан и в день выезда.
-                else if (addServiceId == 4)
+                else if (service.ServiceType == AdditionalServiceTypes.CheckoutDate)
+                {
+                    date = booking.CheckOutDate.Date;
+                }
+                else if (service.ServiceType == AdditionalServiceTypes.SingleDate)
                 {
                     if (date < todayOrCheckIn || date > booking.CheckOutDate.Date)
-                        throw new InvalidOperationException("Дата трансфера должна находиться в пределах оставшейся части бронирования.");
+                        throw new InvalidOperationException("Дата услуги должна находиться в пределах оставшейся части бронирования.");
                 }
-                // Завтрак, парковка и уборка — по дням проживания, без дня выезда.
-                else if (date < todayOrCheckIn || date >= booking.CheckOutDate.Date)
+                else if (service.ServiceType == AdditionalServiceTypes.Daily)
                 {
-                    throw new InvalidOperationException("Дата услуги должна находиться в пределах оставшегося проживания.");
+                    if (date < todayOrCheckIn || date >= booking.CheckOutDate.Date)
+                        throw new InvalidOperationException("Дата услуги должна находиться в пределах оставшегося проживания.");
+                }
+                else
+                {
+                    throw new InvalidOperationException("У услуги указан неизвестный тип.");
                 }
 
                 var existing = booking.ServiceDetails

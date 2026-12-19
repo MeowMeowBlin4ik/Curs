@@ -255,6 +255,16 @@
                             <TextBlock Text="Бронирования"/>
                         </StackPanel>
                     </Button>
+
+                    <Button x:Name="ServicesTabButton"
+                            Style="{StaticResource MenuButton}"
+                            Visibility="{Binding IsAdmin, Converter={StaticResource BoolToVisibilityConverter}}"
+                            Click="ServicesTabButton_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="◈" Width="28" FontSize="16"/>
+                            <TextBlock Text="Доп. услуги"/>
+                        </StackPanel>
+                    </Button>
                 </StackPanel>
             </DockPanel>
         </Border>
@@ -303,7 +313,7 @@
             </Grid>
 
             <!--статистика -->
-            <Grid Grid.Row="1" Margin="0,8,0,12">
+            <Grid Grid.Row="1" x:Name="MetricsPanel" Margin="0,8,0,12">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="*"/>
@@ -474,6 +484,29 @@
                 </StackPanel>
             </Grid>
 
+            <!--заголовок вкладки дополнительных услуг-->
+            <Grid Grid.Row="2" x:Name="ServicesActions" Visibility="Collapsed">
+                <TextBlock Text="Дополнительные услуги"
+                           VerticalAlignment="Center"
+                           Foreground="#183153"
+                           FontSize="17"
+                           FontWeight="SemiBold"/>
+                <StackPanel Orientation="Horizontal"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Center">
+                    <Button Style="{StaticResource ActionButton}"
+                            Command="{Binding ClearAdditionalServiceFormCommand}"
+                            Content="Очистить форму"/>
+                    <Button Style="{StaticResource ActionButton}"
+                            Command="{Binding AddAdditionalServiceCommand}"
+                            Content="Добавить услугу"/>
+                    <Button Style="{StaticResource ActionButton}"
+                            Margin="0"
+                            Command="{Binding UpdateAdditionalServiceCommand}"
+                            Content="Сохранить изменения"/>
+                </StackPanel>
+            </Grid>
+
             <!--выбор периода для отображения доступности номеров-->
             <Grid Grid.Row="3" x:Name="RoomDateFilters" Margin="0,0,0,12">
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
@@ -590,6 +623,103 @@
                                                 CellTemplate="{StaticResource BookingStatusCell}"/>
                     </DataGrid.Columns>
                 </DataGrid>
+            </Border>
+
+            <!--управление дополнительными услугами: доступно только администраторам-->
+            <Border Grid.Row="4"
+                    x:Name="ServicesTable"
+                    Visibility="Collapsed"
+                    Background="White"
+                    BorderBrush="#E4EAF2"
+                    BorderThickness="1"
+                    CornerRadius="10"
+                    Padding="16">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="1.7*"/>
+                        <ColumnDefinition Width="1*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <DataGrid Grid.Column="0"
+                              Margin="0,0,16,0"
+                              Style="{StaticResource RoomDataGrid}"
+                              ItemsSource="{Binding AddServices}"
+                              SelectedItem="{Binding SelectedService, Mode=TwoWay}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Название"
+                                                Binding="{Binding Name}"
+                                                Width="1.5*"
+                                                ElementStyle="{StaticResource CellText}"/>
+                            <DataGridTextColumn Header="Описание"
+                                                Binding="{Binding Description}"
+                                                Width="2*"
+                                                ElementStyle="{StaticResource CellText}"/>
+                            <DataGridTextColumn Header="Стоимость"
+                                                Binding="{Binding PricePerDay, StringFormat={}{0:N0} ₽}"
+                                                Width="1.1*"
+                                                ElementStyle="{StaticResource CellText}"/>
+                            <DataGridTextColumn Header="Тип услуги"
+                                                Binding="{Binding ServiceTypeDisplay}"
+                                                Width="1.2*"
+                                                ElementStyle="{StaticResource CellText}"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <StackPanel Grid.Column="1" VerticalAlignment="Top">
+                        <TextBlock Text="Данные услуги"
+                                   Foreground="#183153"
+                                   FontSize="16"
+                                   FontWeight="SemiBold"
+                                   Margin="0,0,0,14"/>
+
+                        <TextBlock Text="Название"
+                                   Foreground="#65758B"
+                                   FontSize="12"
+                                   Margin="0,0,0,5"/>
+                        <TextBox Text="{Binding AdditionalServiceName, UpdateSourceTrigger=PropertyChanged}"
+                                 Height="34"
+                                 Padding="8,6"
+                                 Margin="0,0,0,12"/>
+
+                        <TextBlock Text="Описание"
+                                   Foreground="#65758B"
+                                   FontSize="12"
+                                   Margin="0,0,0,5"/>
+                        <TextBox Text="{Binding AdditionalServiceDescription, UpdateSourceTrigger=PropertyChanged}"
+                                 Height="105"
+                                 Padding="8"
+                                 AcceptsReturn="True"
+                                 TextWrapping="Wrap"
+                                 VerticalScrollBarVisibility="Auto"
+                                 Margin="0,0,0,12"/>
+
+                        <TextBlock Text="Стоимость (₽)"
+                                   Foreground="#65758B"
+                                   FontSize="12"
+                                   Margin="0,0,0,5"/>
+                        <TextBox Text="{Binding AdditionalServicePrice, UpdateSourceTrigger=PropertyChanged}"
+                                 Height="34"
+                                 Padding="8,6"
+                                 Margin="0,0,0,12"/>
+
+                        <TextBlock Text="Тип услуги"
+                                   Foreground="#65758B"
+                                   FontSize="12"
+                                   Margin="0,0,0,5"/>
+                        <ComboBox ItemsSource="{Binding AdditionalServiceTypeOptions}"
+                                  SelectedValuePath="Code"
+                                  DisplayMemberPath="Title"
+                                  SelectedValue="{Binding AdditionalServiceType, UpdateSourceTrigger=PropertyChanged}"
+                                  Height="34"
+                                  Padding="8,4"
+                                  Margin="0,0,0,12"/>
+
+                        <TextBlock Text="Выберите услугу в таблице, чтобы изменить её данные. Для новой услуги заполните поля и нажмите «Добавить услугу»."
+                                   Foreground="#8997A9"
+                                   FontSize="11"
+                                   TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Grid>
             </Border>
 
             <!--нижняя строка: подпись слева, сообщение о последнем действии справа -->

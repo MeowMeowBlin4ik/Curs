@@ -22,6 +22,10 @@ namespace Curs.ViewModels
         private bool _isBookingsPage;
         private DateTime? _roomCheckInDate;
         private DateTime? _roomCheckOutDate;
+        private string _additionalServiceName;
+        private string _additionalServiceDescription;
+        private int _additionalServicePrice;
+        private string _additionalServiceType = AdditionalServiceTypes.Daily;
 
         public MainViewModel(
             User currentUser = null,
@@ -35,6 +39,13 @@ namespace Curs.ViewModels
             Rooms = new ObservableCollection<Room>();
             RoomTypes = new ObservableCollection<RoomType>();
             AddServices = new ObservableCollection<AddService>();
+            AdditionalServiceTypeOptions = new ObservableCollection<AdditionalServiceTypeOption>
+            {
+                new AdditionalServiceTypeOption { Code = AdditionalServiceTypes.Daily, Title = "Ежедневная (период)" },
+                new AdditionalServiceTypeOption { Code = AdditionalServiceTypes.SingleDate, Title = "На конкретную дату" },
+                new AdditionalServiceTypeOption { Code = AdditionalServiceTypes.OneTime, Title = "Одноразовая (сегодня)" },
+                new AdditionalServiceTypeOption { Code = AdditionalServiceTypes.CheckoutDate, Title = "В день выезда" }
+            };
             Bookings = new ObservableCollection<Booking>();
             RoomCheckInDate = DateTime.Today;
             RoomCheckOutDate = DateTime.Today.AddDays(1);
@@ -51,6 +62,9 @@ namespace Curs.ViewModels
             AddRoomCommand = new RelayCommand(_ => ExecuteAddRoom(), _ => IsAdmin);
             EditRoomCommand = new RelayCommand(_ => ExecuteEditRoom(), _ => IsAdmin && SelectedRoom != null);
             DeleteRoomCommand = new RelayCommand(_ => ExecuteDeleteRoom(), _ => IsAdmin && SelectedRoom != null);
+            AddAdditionalServiceCommand = new RelayCommand(_ => ExecuteAddAdditionalService(), _ => IsAdmin);
+            UpdateAdditionalServiceCommand = new RelayCommand(_ => ExecuteUpdateAdditionalService(), _ => IsAdmin && SelectedService != null);
+            ClearAdditionalServiceFormCommand = new RelayCommand(_ => ClearAdditionalServiceForm(), _ => IsAdmin);
 
             LoadData();
         }
@@ -98,8 +112,54 @@ namespace Curs.ViewModels
         public AddService SelectedService
         {
             get => _selectedService;
-            set => SetProperty(ref _selectedService, value);
+            set
+            {
+                if (SetProperty(ref _selectedService, value))
+                {
+                    if (value == null)
+                    {
+                        AdditionalServiceName = string.Empty;
+                        AdditionalServiceDescription = string.Empty;
+                        AdditionalServicePrice = 0;
+                        AdditionalServiceType = AdditionalServiceTypes.Daily;
+                    }
+                    else
+                    {
+                        AdditionalServiceName = value.Name;
+                        AdditionalServiceDescription = value.Description;
+                        AdditionalServicePrice = value.PricePerDay;
+                        AdditionalServiceType = value.ServiceType;
+                    }
+                    System.Windows.Input.CommandManager.InvalidateRequerySuggested();
+                }
+            }
         }
+
+        public string AdditionalServiceName
+        {
+            get => _additionalServiceName;
+            set => SetProperty(ref _additionalServiceName, value);
+        }
+
+        public string AdditionalServiceDescription
+        {
+            get => _additionalServiceDescription;
+            set => SetProperty(ref _additionalServiceDescription, value);
+        }
+
+        public int AdditionalServicePrice
+        {
+            get => _additionalServicePrice;
+            set => SetProperty(ref _additionalServicePrice, value);
+        }
+
+        public string AdditionalServiceType
+        {
+            get => _additionalServiceType;
+            set => SetProperty(ref _additionalServiceType, value);
+        }
+
+        public ObservableCollection<AdditionalServiceTypeOption> AdditionalServiceTypeOptions { get; }
 
         public string StatusMessage
         {
@@ -145,6 +205,9 @@ namespace Curs.ViewModels
         public ICommand AddRoomCommand { get; }
         public ICommand EditRoomCommand { get; }
         public ICommand DeleteRoomCommand { get; }
+        public ICommand AddAdditionalServiceCommand { get; }
+        public ICommand UpdateAdditionalServiceCommand { get; }
+        public ICommand ClearAdditionalServiceFormCommand { get; }
 
         public void LoadData()
         {
@@ -262,6 +325,62 @@ namespace Curs.ViewModels
                 LoadData();
             }
             catch (Exception ex) { StatusMessage = "Ошибка удаления номера: " + ex.Message; }
+        }
+
+        private void ExecuteAddAdditionalService()
+        {
+            if (!IsAdmin) return;
+
+            try
+            {
+                _dbService.CreateAdditionalService(
+                    AdditionalServiceName,
+                    AdditionalServiceDescription,
+                    AdditionalServicePrice,
+                    AdditionalServiceType);
+
+                StatusMessage = "Дополнительная услуга добавлена.";
+                LoadData();
+                SelectedService = null;
+            }
+            catch (Exception ex)
+            {
+                StatusMessage = "Ошибка добавления услуги: " + ex.Message;
+            }
+        }
+
+        private void ExecuteUpdateAdditionalService()
+        {
+            if (!IsAdmin || SelectedService == null) return;
+
+            try
+            {
+                int serviceId = SelectedService.Id;
+                _dbService.UpdateAdditionalService(
+                    serviceId,
+                    AdditionalServiceName,
+                    AdditionalServiceDescription,
+                    AdditionalServicePrice,
+                    AdditionalServiceType);
+
+                StatusMessage = "Дополнительная услуга изменена.";
+                LoadData();
+                SelectedService = AddServices.FirstOrDefault(s => s.Id == serviceId);
+            }
+            catch (Exception ex)
+            {
+                StatusMessage = "Ошибка изменения услуги: " + ex.Message;
+            }
+        }
+
+        private void ClearAdditionalServiceForm()
+        {
+            if (!IsAdmin) return;
+            SelectedService = null;
+            AdditionalServiceName = string.Empty;
+            AdditionalServiceDescription = string.Empty;
+            AdditionalServicePrice = 0;
+            AdditionalServiceType = AdditionalServiceTypes.Daily;
         }
 
         private void ExecuteCreateBooking()
