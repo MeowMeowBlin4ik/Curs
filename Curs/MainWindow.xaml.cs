@@ -91,6 +91,15 @@ namespace Curs
                 viewModel.IsBookingsPage = isBookingsPage;
         }
 
+        private void ReportsButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (!(DataContext is MainViewModel viewModel) || !viewModel.IsAdmin)
+                return;
+
+            var reportsWindow = new ReportsWindow(viewModel.CurrentUser) { Owner = this };
+            reportsWindow.ShowDialog();
+        }
+
         private void Home_Click(object sender, RoutedEventArgs e)
         {
             new StartWindow().Show();
