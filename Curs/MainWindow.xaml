@@ -80,7 +80,7 @@
             <Setter Property="CanUserAddRows" Value="False"/>
             <Setter Property="CanUserDeleteRows" Value="False"/>
             <Setter Property="CanUserResizeRows" Value="False"/>
-            <Setter Property="CanUserSortColumns" Value="False"/>
+            <Setter Property="CanUserSortColumns" Value="True"/>
             <Setter Property="IsReadOnly" Value="True"/>
             <Setter Property="HeadersVisibility" Value="Column"/>
             <Setter Property="GridLinesVisibility" Value="Horizontal"/>
@@ -619,6 +619,7 @@
                                             ElementStyle="{StaticResource CellText}"/>
 
                         <DataGridTemplateColumn Header="Доп. услуги"
+                                                SortMemberPath="ServicesSummary"
                                                 Width="2.2*">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
@@ -631,6 +632,7 @@
                         </DataGridTemplateColumn>
 
                         <DataGridTemplateColumn Header="Статус"
+                                                SortMemberPath="BookingStatusSortOrder"
                                                 Width="1.3*"
                                                 CellTemplate="{StaticResource BookingStatusCell}"/>
                     </DataGrid.Columns>

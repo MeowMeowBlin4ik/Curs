@@ -429,9 +429,11 @@
                                                 ElementStyle="{StaticResource CellText}"/>
                             <DataGridTextColumn Header="Статус"
                                                 Binding="{Binding BookingStatusDisplay}"
+                                                SortMemberPath="BookingStatusSortOrder"
                                                 Width="120"
                                                 ElementStyle="{StaticResource CellText}"/>
                             <DataGridTemplateColumn Header="Услуги"
+                                                    SortMemberPath="ServicesSummary"
                                                     Width="2*"
                                                     MinWidth="150">
                                 <DataGridTemplateColumn.CellTemplate>

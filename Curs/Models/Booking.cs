@@ -249,6 +249,23 @@ namespace Curs.Models
             }
         }
 
+        // Числовой порядок для сортировки статусов в таблицах:
+        // 1. Заселён, 2. Забронировано, 3. Завершено, 4. Отменено.
+        public int BookingStatusSortOrder
+        {
+            get
+            {
+                switch (BookingStatus)
+                {
+                    case BookingStatus.Settled: return 0;
+                    case BookingStatus.Reserved: return 1;
+                    case BookingStatus.Completed: return 2;
+                    case BookingStatus.Cancelled: return 3;
+                    default: return 4;
+                }
+            }
+        }
+
         //список заказанных услуг одной строкой
         public string ServicesSummary
         {
