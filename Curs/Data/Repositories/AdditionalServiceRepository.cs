@@ -41,6 +41,11 @@ namespace Curs.Data.Repositories
             existing.ServiceType = service.ServiceType;
         }
 
+        public void Delete(AddService service)
+        {
+            _context.AddServices.Remove(service);
+        }
+
         public void AddDetail(ServicesDetails detail)
         {
             _context.ServiceDetails.Add(detail);

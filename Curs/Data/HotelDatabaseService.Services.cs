@@ -58,6 +58,27 @@ namespace Curs.Data
             }
         }
 
+        public void DeleteAdditionalService(int id)
+        {
+            using (var db = new HotelDbContext())
+            {
+                // Нельзя удалять услугу, которая уже использовалась в бронированиях:
+                // это сохранит историю оказанных услуг и позволит строить отчёты.
+                bool isUsed = db.ServiceDetails.Any(sd => sd.AddServiceId == id);
+                if (isUsed)
+                    throw new InvalidOperationException(
+                        "Нельзя удалить эту услугу: она уже добавлялась в бронирования. Чтобы сохранить историю и отчёты, оставьте её в каталоге.");
+
+                var repository = new AdditionalServiceRepository(db);
+                var service = repository.GetById(id);
+                if (service == null)
+                    throw new InvalidOperationException("Дополнительная услуга не найдена.");
+
+                repository.Delete(service);
+                db.SaveChanges();
+            }
+        }
+
         private static void ValidateAdditionalService(string name, int pricePerDay, string serviceType)
         {
             if (string.IsNullOrWhiteSpace(name))

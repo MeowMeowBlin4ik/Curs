@@ -9,6 +9,7 @@ namespace Curs.Data.Repositories.Interfaces
         AddService GetById(int id);
         void Add(AddService service);
         void Update(AddService service);
+        void Delete(AddService service);
         void AddDetail(ServicesDetails detail);
     }
 }

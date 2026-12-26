@@ -507,8 +507,10 @@
                             HorizontalAlignment="Right"
                             VerticalAlignment="Center">
                     <Button Style="{StaticResource ActionButton}"
-                            Command="{Binding ClearAdditionalServiceFormCommand}"
-                            Content="Очистить форму"/>
+                            Background="#FCEAEC"
+                            Foreground="#D94F5C"
+                            Command="{Binding DeleteAdditionalServiceCommand}"
+                            Content="Удалить услугу"/>
                     <Button Style="{StaticResource ActionButton}"
                             Command="{Binding AddAdditionalServiceCommand}"
                             Content="Добавить услугу"/>

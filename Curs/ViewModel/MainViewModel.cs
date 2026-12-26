@@ -64,7 +64,7 @@ namespace Curs.ViewModels
             DeleteRoomCommand = new RelayCommand(_ => ExecuteDeleteRoom(), _ => IsAdmin && SelectedRoom != null);
             AddAdditionalServiceCommand = new RelayCommand(_ => ExecuteAddAdditionalService(), _ => IsAdmin);
             UpdateAdditionalServiceCommand = new RelayCommand(_ => ExecuteUpdateAdditionalService(), _ => IsAdmin && SelectedService != null);
-            ClearAdditionalServiceFormCommand = new RelayCommand(_ => ClearAdditionalServiceForm(), _ => IsAdmin);
+            DeleteAdditionalServiceCommand = new RelayCommand(_ => ExecuteDeleteAdditionalService(), _ => IsAdmin && SelectedService != null);
 
             LoadData();
         }
@@ -207,7 +207,7 @@ namespace Curs.ViewModels
         public ICommand DeleteRoomCommand { get; }
         public ICommand AddAdditionalServiceCommand { get; }
         public ICommand UpdateAdditionalServiceCommand { get; }
-        public ICommand ClearAdditionalServiceFormCommand { get; }
+        public ICommand DeleteAdditionalServiceCommand { get; }
 
         public void LoadData()
         {
@@ -373,14 +373,31 @@ namespace Curs.ViewModels
             }
         }
 
-        private void ClearAdditionalServiceForm()
+        private void ExecuteDeleteAdditionalService()
         {
-            if (!IsAdmin) return;
-            SelectedService = null;
-            AdditionalServiceName = string.Empty;
-            AdditionalServiceDescription = string.Empty;
-            AdditionalServicePrice = 0;
-            AdditionalServiceType = AdditionalServiceTypes.Daily;
+            if (!IsAdmin || SelectedService == null) return;
+
+            var service = SelectedService;
+            var result = MessageBox.Show(
+                "Удалить услугу «" + service.Name + "»?\n\nЕсли услуга уже использовалась в бронированиях, удалить её не получится.",
+                "Удаление дополнительной услуги",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Warning);
+
+            if (result != MessageBoxResult.Yes) return;
+
+            try
+            {
+                _dbService.DeleteAdditionalService(service.Id);
+                StatusMessage = "Дополнительная услуга удалена.";
+                SelectedService = null;
+                LoadData();
+            }
+            catch (Exception ex)
+            {
+                StatusMessage = "Не удалось удалить услугу: " + ex.Message;
+                MessageBox.Show(StatusMessage, "Удаление услуги", MessageBoxButton.OK, MessageBoxImage.Information);
+            }
         }
 
         private void ExecuteCreateBooking()
