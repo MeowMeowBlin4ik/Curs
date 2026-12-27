@@ -25,24 +25,37 @@ namespace Curs.Data
                     .Where(b => b.CheckInDate >= fromDate && b.CheckInDate < periodEndExclusive)
                     .ToList();
 
-                // Отменённые бронирования учитываются в статистике количества,
-                // но не включаются в расчётную стоимость.
-                var chargeableBookings = bookings.Where(b => b.BookingStatus != BookingStatus.Cancelled).ToList();
-                var bookingServiceCost = chargeableBookings.Sum(b => (decimal)b.ServiceDetails.Sum(sd => sd.PriceAtBooking));
-                var bookingTotal = chargeableBookings.Sum(b => (decimal)b.TotalPrice);
-
-                return new ReportData
-                {
-                    BookingCount = bookings.Count,
-                    ReservedCount = bookings.Count(b => b.BookingStatus == BookingStatus.Reserved),
-                    SettledCount = bookings.Count(b => b.BookingStatus == BookingStatus.Settled),
-                    CompletedCount = bookings.Count(b => b.BookingStatus == BookingStatus.Completed),
-                    CancelledCount = bookings.Count(b => b.BookingStatus == BookingStatus.Cancelled),
-                    BookingRevenue = bookingTotal,
-                    BookingServiceRevenue = bookingServiceCost,
-                    RoomRevenue = bookingTotal - bookingServiceCost
-                };
+                return CalculateReportData(bookings);
             }
+        }
+
+        /// <summary>
+        /// Чистая бизнес-логика расчёта отчёта по списку бронирований.
+        /// Вынесена для модульного тестирования без обращения к БД.
+        /// Отменённые бронирования учитываются в статистике количества,
+        /// но не включаются в расчётную стоимость.
+        /// </summary>
+        public static ReportData CalculateReportData(IList<Booking> bookings)
+        {
+            if (bookings == null)
+                bookings = new List<Booking>();
+
+            var chargeableBookings = bookings.Where(b => b.BookingStatus != BookingStatus.Cancelled).ToList();
+            var bookingServiceCost = chargeableBookings.Sum(b =>
+                (decimal)(b.ServiceDetails?.Sum(sd => sd.PriceAtBooking) ?? 0));
+            var bookingTotal = chargeableBookings.Sum(b => (decimal)b.TotalPrice);
+
+            return new ReportData
+            {
+                BookingCount = bookings.Count,
+                ReservedCount = bookings.Count(b => b.BookingStatus == BookingStatus.Reserved),
+                SettledCount = bookings.Count(b => b.BookingStatus == BookingStatus.Settled),
+                CompletedCount = bookings.Count(b => b.BookingStatus == BookingStatus.Completed),
+                CancelledCount = bookings.Count(b => b.BookingStatus == BookingStatus.Cancelled),
+                BookingRevenue = bookingTotal,
+                BookingServiceRevenue = bookingServiceCost,
+                RoomRevenue = bookingTotal - bookingServiceCost
+            };
         }
 
         public List<ServiceReportRow> GetServiceReport(DateTime fromDate, DateTime toDate)

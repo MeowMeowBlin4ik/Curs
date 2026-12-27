@@ -14,7 +14,6 @@ namespace Curs.ViewModels
     {
         private readonly HotelDatabaseService _dbService;
         private readonly User _currentUser;
-        private readonly IDialogService _dialogService;
         private Booking _selectedBooking;
         private Room _selectedRoom;
         private AddService _selectedService;
@@ -29,12 +28,10 @@ namespace Curs.ViewModels
 
         public MainViewModel(
             User currentUser = null,
-            HotelDatabaseService dbService = null,
-            IDialogService dialogService = null)
+            HotelDatabaseService dbService = null)
         {
             _currentUser = currentUser;
             _dbService = dbService ?? new HotelDatabaseService();
-            _dialogService = dialogService ?? new DefaultDialogService();
 
             Rooms = new ObservableCollection<Room>();
             RoomTypes = new ObservableCollection<RoomType>();
@@ -56,7 +53,6 @@ namespace Curs.ViewModels
             CompleteBookingCommand = new RelayCommand(_ => ExecuteComplete(), _ => SelectedBooking != null);
             CancelBookingCommand = new RelayCommand(_ => ExecuteCancel(), _ => SelectedBooking != null);
             CreateBookingCommand = new RelayCommand(_ => ExecuteCreateBooking());
-            AddServiceCommand = new RelayCommand(_ => ExecuteAddService(), _ => SelectedBooking != null && SelectedService != null);
 
             OpenAddServiceCommand = new RelayCommand(_ => ExecuteOpenAddService(), _ => SelectedBooking != null);
             AddRoomCommand = new RelayCommand(_ => ExecuteAddRoom(), _ => IsAdmin);
@@ -199,7 +195,6 @@ namespace Curs.ViewModels
         public ICommand CheckInCommand { get; }
         public ICommand CompleteBookingCommand { get; }
         public ICommand CancelBookingCommand { get; }
-        public ICommand AddServiceCommand { get; }
         public ICommand CreateBookingCommand { get; }
         public ICommand OpenAddServiceCommand { get; }
         public ICommand AddRoomCommand { get; }
@@ -553,20 +548,6 @@ namespace Curs.ViewModels
                     "Ошибка дополнительной услуги",
                     MessageBoxButton.OK,
                     MessageBoxImage.Error);
-            }
-        }
-
-        private void ExecuteAddService()
-        {
-            try
-            {
-                _dbService.AddServiceToBooking(SelectedBooking.Id, SelectedService.Id, DateTime.Today);
-                StatusMessage = "Допуслуга добавлена.";
-                LoadData();
-            }
-            catch (Exception ex)
-            {
-                StatusMessage = "Ошибка добавления услуги: " + ex.Message;
             }
         }
     }

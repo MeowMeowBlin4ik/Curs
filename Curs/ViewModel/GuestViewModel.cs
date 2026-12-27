@@ -1,17 +1,17 @@
 ﻿using System;
 using System.Collections.ObjectModel;
 using System.Linq;
+using System.Windows;
 using System.Windows.Input;
 using Curs.Data;
 using Curs.Models;
-using Curs.Services;
+using Curs;
 
 namespace Curs.ViewModels
 {
     public class GuestViewModel : ObservableObject
     {
         private readonly HotelDatabaseService _dbService;
-        private readonly IDialogService _dialogService;
         private readonly User _currentUser;
         private Guest _currentGuest;
         private Room _selectedRoom;
@@ -23,11 +23,10 @@ namespace Curs.ViewModels
         private bool _isBookingsPage;
 
         //currentUser = null: вход как гость, карточка создаётся при бронировании
-        public GuestViewModel(User currentUser = null, HotelDatabaseService dbService = null, IDialogService dialogService = null)
+        public GuestViewModel(User currentUser = null, HotelDatabaseService dbService = null)
         {
             _currentUser = currentUser;
             _dbService = dbService ?? new HotelDatabaseService();
-            _dialogService = dialogService ?? new DefaultDialogService();
 
             Rooms = new ObservableCollection<Room>();
             Bookings = new ObservableCollection<Booking>();
@@ -35,7 +34,6 @@ namespace Curs.ViewModels
 
             RefreshCommand = new RelayCommand(_ => LoadData());
             CreateBookingCommand = new RelayCommand(_ => ExecuteCreateBooking(), _ => SelectedRoom != null && CheckOutDate.Date > CheckInDate.Date);
-            AddServiceCommand = new RelayCommand(_ => ExecuteAddService(), _ => SelectedBooking != null && SelectedService != null);
             ShowBookingFormCommand = new RelayCommand(_ => IsBookingsPage = false);
             ShowBookingsCommand = new RelayCommand(_ => ShowBookings());
 
@@ -130,7 +128,6 @@ namespace Curs.ViewModels
 
         public ICommand RefreshCommand { get; }
         public ICommand CreateBookingCommand { get; }
-        public ICommand AddServiceCommand { get; }
         public ICommand ShowBookingFormCommand { get; }
         public ICommand ShowBookingsCommand { get; }
 
@@ -200,7 +197,19 @@ namespace Curs.ViewModels
             var initialName = _currentGuest?.FullName ?? _currentUser?.FullName;
             var initialPhone = _currentGuest?.Phone ?? _currentUser?.Phone;
 
-            if (!_dialogService.ShowGuestInfoDialog(initialName, initialPhone, ValidateGuestPhone))
+            var infoViewModel = new GuestInfoViewModel(initialName, initialPhone, ValidateGuestPhone);
+            var window = new GuestInfoWindow(infoViewModel);
+
+            var owner = Application.Current.Windows
+                .OfType<Window>()
+                .FirstOrDefault(w => w.IsActive);
+            if (owner != null)
+            {
+                window.Owner = owner;
+                window.WindowStartupLocation = WindowStartupLocation.CenterOwner;
+            }
+
+            if (window.ShowDialog() != true)
             {
                 StatusMessage = "Ввод данных гостя отменён.";
                 return;
@@ -209,8 +218,8 @@ namespace Curs.ViewModels
             try
             {
                 var booking = _dbService.CreateBooking(
-                    _dialogService.GuestFullName,
-                    _dialogService.GuestPhone,
+                    infoViewModel.FullName.Trim(),
+                    infoViewModel.Phone,
                     _currentUser?.Id,
                     SelectedRoom,
                     CheckInDate,
@@ -241,20 +250,6 @@ namespace Curs.ViewModels
             catch (Exception ex)
             {
                 return "Ошибка БД: " + GetFullMessage(ex);
-            }
-        }
-
-        private void ExecuteAddService()
-        {
-            try
-            {
-                _dbService.AddServiceToBooking(SelectedBooking.Id, SelectedService.Id, DateTime.Today);
-                StatusMessage = "Услуга добавлена к бронированию.";
-                LoadData();
-            }
-            catch (Exception ex)
-            {
-                StatusMessage = "Ошибка добавления услуги: " + GetFullMessage(ex);
             }
         }
 
